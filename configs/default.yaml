@@ -1,0 +1,55 @@
+# configs/default.yaml
+# ─────────────────────────────────────────────────────────
+#  GCP Pose Estimation — Default Configuration
+# ─────────────────────────────────────────────────────────
+
+data:
+  train_dir:  "train_dataset"
+  labels:     "train_dataset/curated_gcp_marks.json"
+  test_dir:   "test_dataset"
+  val_split:  0.15
+  img_size:   512
+  hm_size:    128
+  num_workers: 4
+  seed:        42
+
+model:
+  backbone:    "efficientnet_b3"   # or "resnet50"
+  num_classes: 3
+  pretrained:  true
+
+loss:
+  w_hm:   1.0    # heatmap MSE weight
+  w_reg:  5.0    # regression Wing loss weight
+  w_cls:  1.0    # classification CE weight
+
+training:
+  epochs:     60
+  batch_size: 16
+  lr:         3.0e-4
+  backbone_lr_scale: 0.1   # backbone LR = lr * scale
+  weight_decay: 1.0e-4
+  grad_clip:    5.0
+  label_smoothing: 0.1
+
+inference:
+  tta:           true
+  fuse_alpha:    0.4     # heatmap weight in heatmap+regression fusion
+  output_file:   "predictions.json"
+
+augmentation:
+  # Geometric
+  hflip:      true
+  vflip:      true
+  rot90:      true
+  crop_jitter: 0.25    # fraction of img_size for centre jitter
+
+  # Photometric
+  brightness_contrast: 0.3
+  hue_saturation:      true
+  gauss_noise:         true
+  gauss_blur:          true
+  jpeg_compression:    true
+  coarse_dropout:      true
+  clahe:               true
+  downscale:           true
